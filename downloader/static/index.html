@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>minhasMusicas — Baixar</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181b24;
+      --surface-2: #212533;
+      --border: #2c3142;
+      --text: #eef1f7;
+      --muted: #9aa3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .nav-link {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .nav-link:hover {
+      background: var(--surface-2);
+    }
+
+    .search-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      cursor: pointer;
+      font: inherit;
+      border: none;
+      border-radius: var(--radius);
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      padding: 10px 18px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.86rem;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #2b3042;
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.88rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 24px 0 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .status-msg {
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.94rem;
+    }
+
+    .status-msg.error {
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .thumb-wrap {
+      position: relative;
+      width: 88px;
+      height: 54px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .duration {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .title {
+      font-weight: 600;
+      font-size: 0.96rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .artist {
+      font-size: 0.86rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .raw-hint {
+      font-size: 0.76rem;
+      color: #707a92;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .edit-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .field input {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .edit-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.done {
+      background: var(--success);
+    }
+
+    .progress-fill.error {
+      background: var(--danger);
+    }
+
+    .job-status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .job-status.done { color: #86efac; }
+    .job-status.error { color: #fca5a5; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 560px) {
+      .card-row {
+        flex-wrap: wrap;
+      }
+      .actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">&#9835;</div>
+        <div>
+          <h1>minhasMusicas</h1>
+          <div class="subtitle">Buscar e baixar em Opus para o Navidrome</div>
+        </div>
+      </div>
+      <a id="navidrome-link" class="nav-link" href="#" target="_blank" rel="noopener">Abrir Navidrome &#8599;</a>
+    </header>
+
+    <form id="search-form" class="search-form">
+      <input
+        id="search-input"
+        class="search-input"
+        type="search"
+        placeholder="Buscar música, artista ou colar link do YouTube..."
+        autocomplete="off"
+        required
+      />
+      <button id="search-btn" class="btn-primary" type="submit">Buscar</button>
+    </form>
+
+    <div id="downloads-section" class="hidden">
+      <div class="section-header">
+        <h2 class="section-title">Downloads</h2>
+        <button id="clear-btn" class="btn-secondary" type="button">Limpar concluídos</button>
+      </div>
+      <div id="downloads-list" class="list"></div>
+    </div>
+
+    <div id="results-section">
+      <div id="results-header" class="section-header hidden">
+        <h2 class="section-title">Resultados</h2>
+      </div>
+      <div id="results-status" class="status-msg">
+        Digite o nome de uma música ou artista acima para buscar.
+      </div>
+      <div id="results-list" class="list"></div>
+    </div>
+  </div>
+
+  <script>
+    const navLink = document.getElementById("navidrome-link");
+    navLink.href = `${window.location.protocol}//${window.location.hostname}:4533`;
+
+    const searchForm = document.getElementById("search-form");
+    const searchInput = document.getElementById("search-input");
+    const searchBtn = document.getElementById("search-btn");
+    const resultsHeader = document.getElementById("results-header");
+    const resultsStatus = document.getElementById("results-status");
+    const resultsList = document.getElementById("results-list");
+    const downloadsSection = document.getElementById("downloads-section");
+    const downloadsList = document.getElementById("downloads-list");
+    const clearBtn = document.getElementById("clear-btn");
+
+    let pollTimer = null;
+    let latestJobs = [];
+    let currentResults = [];
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = text;
+      return node;
+    }
+
+    function setResultsStatus(text, isError = false) {
+      resultsStatus.textContent = text;
+      resultsStatus.classList.toggle("error", isError);
+      resultsStatus.classList.remove("hidden");
+    }
+
+    function jobStateForUrl(url) {
+      return latestJobs.find((j) => j.url === url);
+    }
+
+    async function enqueueDownload(payload) {
+      const res = await fetch("/api/download", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || "Falha ao iniciar download");
+      }
+      await refreshDownloads();
+      startPolling();
+    }
+
+    function renderResults() {
+      resultsList.innerHTML = "";
+      if (!currentResults.length) {
+        resultsHeader.classList.add("hidden");
+        return;
+      }
+
+      resultsHeader.classList.remove("hidden");
+      resultsStatus.classList.add("hidden");
+
+      for (const item of currentResults) {
+        const card = el("div", "card");
+        const row = el("div", "card-row");
+
+        const thumbWrap = el("div", "thumb-wrap");
+        if (item.thumbnail) {
+          const img = document.createElement("img");
+          img.src = item.thumbnail;
+          img.alt = "";
+          img.loading = "lazy";
+          thumbWrap.appendChild(img);
+        }
+        if (item.duration_text) {
+          thumbWrap.appendChild(el("span", "duration", item.duration_text));
+        }
+
+        const meta = el("div", "meta");
+        meta.appendChild(el("div", "title", item.title));
+        meta.appendChild(el("div", "artist", item.artist));
+        if (item.raw_title && item.raw_title !== item.title) {
+          meta.appendChild(el("div", "raw-hint", `${item.channel} • ${item.raw_title}`));
+        }
+
+        const actions = el("div", "actions");
+        const editBtn = el("button", "btn-secondary", "Editar");
+        editBtn.type = "button";
+
+        const dlBtn = el("button", "btn-primary btn-sm", "Baixar");
+        dlBtn.type = "button";
+
+        const existingJob = jobStateForUrl(item.url);
+        if (existingJob) {
+          if (existingJob.status === "done") {
+            dlBtn.textContent = "Baixado ✓";
+          } else if (existingJob.status === "queued" || existingJob.status === "downloading" || existingJob.status === "processing") {
+            dlBtn.textContent = "Baixando...";
+            dlBtn.disabled = true;
+          }
+        }
+
+        const editPanel = el("div", "edit-panel hidden");
+        const artistField = el("div", "field");
+        artistField.appendChild(el("label", null, "Artista (pasta)"));
+        const artistInput = document.createElement("input");
+        artistInput.value = item.artist;
+        artistField.appendChild(artistInput);
+
+        const titleField = el("div", "field");
+        titleField.appendChild(el("label", null, "Título (arquivo)"));
+        const titleInput = document.createElement("input");
+        titleInput.value = item.title;
+        titleField.appendChild(titleInput);
+
+        const albumField = el("div", "field");
+        albumField.appendChild(el("label", null, "Álbum (opcional)"));
+        const albumInput = document.createElement("input");
+        albumInput.placeholder = "Opcional";
+        albumField.appendChild(albumInput);
+
+        const editActions = el("div", "edit-actions");
+        const cancelEditBtn = el("button", "btn-secondary", "Cancelar");
+        cancelEditBtn.type = "button";
+        const confirmEditBtn = el("button", "btn-primary btn-sm", "Baixar com estes dados");
+        confirmEditBtn.type = "button";
+        editActions.append(cancelEditBtn, confirmEditBtn);
+
+        editPanel.append(artistField, titleField, albumField, editActions);
+
+        editBtn.addEventListener("click", () => {
+          editPanel.classList.toggle("hidden");
+        });
+        cancelEditBtn.addEventListener("click", () => {
+          editPanel.classList.add("hidden");
+        });
+
+        async function triggerDownload(btn, artistVal, titleVal, albumVal) {
+          const cleanArtist = artistVal.trim();
+          const cleanTitle = titleVal.trim();
+          if (!cleanArtist || !cleanTitle) return;
+          btn.disabled = true;
+          btn.textContent = "Enviando...";
+          try {
+            await enqueueDownload({
+              url: item.url,
+              video_id: item.id,
+              artist: cleanArtist,
+              title: cleanTitle,
+              album: albumVal.trim(),
+              thumbnail: item.thumbnail,
+            });
+            editPanel.classList.add("hidden");
+          } catch (err) {
+            btn.disabled = false;
+            btn.textContent = "Baixar";
+            alert(err.message);
+          }
+        }
+
+        dlBtn.addEventListener("click", () => {
+          triggerDownload(dlBtn, artistInput.value, titleInput.value, albumInput.value);
+        });
+        confirmEditBtn.addEventListener("click", () => {
+          triggerDownload(confirmEditBtn, artistInput.value, titleInput.value, albumInput.value);
+        });
+
+        actions.append(editBtn, dlBtn);
+        row.append(thumbWrap, meta, actions);
+        card.append(row, editPanel);
+        resultsList.appendChild(card);
+      }
+    }
+
+    function statusLabel(job) {
+      switch (job.status) {
+        case "queued": return "Na fila...";
+        case "downloading": return `Baixando ${Math.round(job.progress)}%`;
+        case "processing": return "Convertendo para Opus e gravando capa...";
+        case "done": return `Salvo em ${job.file_path}`;
+        case "error": return `Erro: ${job.error || "falha no download"}`;
+        default: return job.status;
+      }
+    }
+
+    function renderDownloads() {
+      if (!latestJobs.length) {
+        downloadsSection.classList.add("hidden");
+        return;
+      }
+
+      downloadsSection.classList.remove("hidden");
+      downloadsList.innerHTML = "";
+
+      const hasClearable = latestJobs.some((j) => j.status === "done" || j.status === "error");
+      clearBtn.classList.toggle("hidden", !hasClearable);
+
+      for (const job of latestJobs) {
+        const card = el("div", "card");
+        const row = el("div", "card-row");
+
+        const meta = el("div", "meta");
+        meta.appendChild(el("div", "title", job.title));
+        meta.appendChild(el("div", "artist", job.album ? `${job.artist} • ${job.album}` : job.artist));
+        row.appendChild(meta);
+
+        if (job.status === "error") {
+          const retryBtn = el("button", "btn-secondary", "Tentar novamente");
+          retryBtn.type = "button";
+          retryBtn.addEventListener("click", () => {
+            enqueueDownload({
+              url: job.url,
+              video_id: job.video_id,
+              artist: job.artist,
+              title: job.title,
+              album: job.album,
+              thumbnail: job.thumbnail,
+            }).catch((err) => alert(err.message));
+          });
+          row.appendChild(retryBtn);
+        }
+
+        const bar = el("div", "progress-bar");
+        const fill = el("div", `progress-fill ${job.status}`);
+        fill.style.width = `${job.status === "error" ? 100 : Math.max(4, job.progress)}%`;
+        bar.appendChild(fill);
+
+        const status = el("div", `job-status ${job.status}`, statusLabel(job));
+
+        card.append(row, bar, status);
+        downloadsList.appendChild(card);
+      }
+    }
+
+    async function refreshDownloads() {
+      try {
+        const res = await fetch("/api/downloads");
+        if (!res.ok) return;
+        const data = await res.json();
+        latestJobs = data.items || [];
+        renderDownloads();
+        if (currentResults.length) {
+          renderResults();
+        }
+        const hasActive = latestJobs.some((j) =>
+          j.status === "queued" || j.status === "downloading" || j.status === "processing"
+        );
+        if (!hasActive && pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      } catch {
+        // Ignore transient polling errors
+      }
+    }
+
+    function startPolling() {
+      if (!pollTimer) {
+        pollTimer = setInterval(refreshDownloads, 1500);
+      }
+    }
+
+    searchForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const q = searchInput.value.trim();
+      if (!q) return;
+
+      searchBtn.disabled = true;
+      searchBtn.textContent = "Buscando...";
+      currentResults = [];
+      resultsList.innerHTML = "";
+      resultsHeader.classList.add("hidden");
+      setResultsStatus("Buscando músicas...");
+
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail || "Não foi possível realizar a busca.");
+        }
+        currentResults = data.items || [];
+        if (!currentResults.length) {
+          setResultsStatus("Nenhum resultado encontrado. Tente outro termo.");
+        } else {
+          renderResults();
+        }
+      } catch (err) {
+        setResultsStatus(err.message, true);
+      } finally {
+        searchBtn.disabled = false;
+        searchBtn.textContent = "Buscar";
+      }
+    });
+
+    clearBtn.addEventListener("click", async () => {
+      await fetch("/api/downloads/clear", { method: "POST" });
+      await refreshDownloads();
+    });
+
+    refreshDownloads().then(() => {
+      const hasActive = latestJobs.some((j) =>
+        j.status === "queued" || j.status === "downloading" || j.status === "processing"
+      );
+      if (hasActive) startPolling();
+    });
+  </script>
+</body>
+</html>
