@@ -1,0 +1,26 @@
+services:
+  navidrome:
+    image: deluan/navidrome:latest
+    restart: unless-stopped
+    ports:
+      - "4533:4533"
+    environment:
+      ND_MUSICFOLDER: /music
+      ND_DATAFOLDER: /data
+      ND_SCANSCHEDULE: "@every 6h"
+      ND_LOGLEVEL: warn
+      ND_SESSIONTIMEOUT: 168h
+      ND_DEFAULTLANGUAGE: pt-BR
+      ND_ENABLESHARING: "true"
+      # Mantém o uso de RAM baixo
+      ND_IMAGECACHESIZE: 100MB
+      ND_TRANSCODINGCACHESIZE: 200MB
+    volumes:
+      - navidrome-data:/data
+      - /mnt/hd/musicas:/music:ro
+    mem_limit: 256m
+    memswap_limit: 512m
+    cpus: 1.0
+
+volumes:
+  navidrome-data:
